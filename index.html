@@ -1,0 +1,1189 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Artiboost</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Karla:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout : barre d'outil Artiboost commune (sticky), puis une page par métier, chacune avec sa propre identité visuelle.
+   Choix délibéré : chaque page imite le vrai site d'un artisan, donc un seul thème par page (pas de bascule clair/sombre). */
+:root{
+  color-scheme: light;
+  --bar-bg:#16181d; --bar-fg:#e9eaee; --bar-muted:#8d93a1; --bar-accent:#7cc4ff;
+  --ui:"Barlow", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+body{background:#16181d;color:#16181d;font-family:var(--ui)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar-bg)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--bar-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- Barre de démo Artiboost ---------- */
+.demo-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bar-bg);color:var(--bar-fg);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid #2a2e37}
+.demo-brand{display:flex;align-items:baseline;gap:8px;font-weight:600;letter-spacing:.02em}
+.demo-brand b{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:800;letter-spacing:.04em}
+.demo-brand span{font-size:12px;color:var(--bar-muted);text-transform:uppercase;letter-spacing:.12em}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.tab{appearance:none;border:1px solid #2f3440;background:transparent;color:var(--bar-fg);font:500 14px var(--ui);
+  padding:8px 14px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tab:hover{border-color:#4a5161}
+.tab[aria-selected="true"]{background:var(--bar-fg);color:var(--bar-bg);border-color:var(--bar-fg)}
+.tab i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.page{min-height:60vh}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.demo-note{font-size:12px;opacity:.7;padding-block:18px;text-align:center}
+.sent{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:6px}
+
+/* =========================================================
+   1. CHAUFFAGISTE — « Erdre Thermique »
+   Rassurant, réactif : bleu nuit + flamme, typographie condensée
+   ========================================================= */
+.p-ch{--ink:#0f1f33;--navy:#13294a;--flame:#e8611c;--flame-soft:#fde8dc;--paper:#f6f8fb;--line:#d7dee8;--muted:#5a6b80;
+  background:var(--paper);color:var(--ink);font-family:"Barlow",sans-serif;font-size:16px;line-height:1.55}
+.p-ch h1,.p-ch h2,.p-ch h3{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em;line-height:1.02;margin:0;text-wrap:balance}
+.ch-urgence{background:var(--flame);color:#fff;font-weight:600}
+.ch-urgence .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:9px;font-size:15px}
+.ch-urgence strong{font-family:"Barlow Condensed",sans-serif;font-size:20px;letter-spacing:.03em}
+.ch-head{background:#fff;border-bottom:1px solid var(--line)}
+.ch-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px;flex-wrap:wrap}
+.ch-logo{display:flex;align-items:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:24px;text-transform:uppercase;color:var(--navy)}
+.ch-logo svg{flex:none}
+.ch-nav{display:flex;gap:18px;font-weight:500;font-size:15px;flex-wrap:wrap}
+.ch-nav a{text-decoration:none;color:var(--muted)} .ch-nav a:hover{color:var(--navy)}
+.ch-hero{background:var(--navy) url(img/ch-hero.jpg) right center/cover no-repeat;color:#fff;position:relative;overflow:hidden}
+.ch-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(19,41,74,.97) 0%,rgba(19,41,74,.9) 45%,rgba(19,41,74,.55) 100%)}
+.ch-hero .wrap{position:relative}
+.ch-gauge{background:rgba(12,29,54,.88)!important;backdrop-filter:blur(4px)}
+.ch-split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.ch-split img,.ch-aides img{width:100%;max-width:100%;display:block;object-fit:cover;border-radius:4px}
+.ch-split img{aspect-ratio:3/2}
+.ch-aides img{aspect-ratio:16/9;margin-bottom:14px}
+.ch-checks{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ch-checks li{padding-left:28px;position:relative}
+.ch-checks li::before{content:"";position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:50%;background:var(--flame)}
+.ch-checks li::after{content:"";position:absolute;left:5px;top:9px;width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ch-hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;padding-block:56px;align-items:center}
+.ch-hero h1{font-size:clamp(40px,6vw,68px);font-weight:800}
+.ch-hero h1 em{font-style:normal;color:#ffb48a}
+.ch-hero p{color:#c9d5e6;max-width:52ch;font-size:18px;margin:18px 0 26px}
+.ch-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.btn-ch{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:4px;font-weight:600;text-decoration:none;border:2px solid transparent;font-size:16px;cursor:pointer;font-family:inherit}
+.btn-ch.fire{background:var(--flame);color:#fff}
+.btn-ch.ghost{border-color:#5b7398;color:#fff}
+.ch-gauge{background:#0c1d36;border:1px solid #29426a;border-radius:8px;padding:22px;display:grid;gap:14px}
+.ch-gauge h3{font-size:18px;color:#9fb3cf}
+.ch-gauge-row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed #29426a;padding-bottom:10px;font-variant-numeric:tabular-nums}
+.ch-gauge-row:last-child{border:0;padding:0}
+.ch-gauge-row b{font-family:"Barlow Condensed",sans-serif;font-size:34px;color:#fff}
+.ch-gauge-row span{color:#9fb3cf;font-size:14px}
+.ch-sec{padding-block:56px}
+.ch-sec h2{font-size:clamp(30px,4vw,42px);color:var(--navy);margin-bottom:8px}
+.ch-lead{color:var(--muted);max-width:60ch;margin:0 0 28px}
+.ch-services{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ch-serv{background:#fff;border:1px solid var(--line);border-top:4px solid var(--flame);padding:20px;display:flex;flex-direction:column;gap:8px}
+.ch-serv h3{font-size:22px;color:var(--navy)}
+.ch-serv p{margin:0;color:var(--muted);font-size:15px}
+.ch-tag{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--flame)}
+.ch-band{background:#fff;border-block:1px solid var(--line)}
+.ch-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ch-plan{border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:10px;background:var(--paper)}
+.ch-plan.best{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ch-plan h3{font-size:24px}
+.ch-price{font-family:"Barlow Condensed",sans-serif;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.ch-price small{font-family:"Barlow",sans-serif;font-size:14px;font-weight:400;opacity:.75}
+.ch-plan ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:15px}
+.ch-zone{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.ch-communes{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.ch-communes li{background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:14px}
+.ch-aides{background:var(--flame-soft);border-left:4px solid var(--flame);padding:18px 20px}
+.ch-aides h3{font-size:22px;color:var(--navy);margin-bottom:6px}
+.ch-aides p{margin:0;font-size:15px}
+.ch-contact{background:var(--navy);color:#fff}
+.ch-contact .wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;padding-block:56px}
+.ch-contact h2{color:#fff}
+.ch-phone{font-family:"Barlow Condensed",sans-serif;font-size:44px;font-weight:700;color:#ffb48a;user-select:all;letter-spacing:.02em}
+.ch-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#fff;color:var(--ink);padding:22px;border-radius:6px}
+.ch-form label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.ch-form .full{grid-column:1/-1}
+.ch-form input,.ch-form select,.ch-form textarea{font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);width:100%}
+.ch-form .sent{background:var(--flame-soft);color:var(--ink)}
+.ch-foot{background:#0b1626;color:#8ea1bb}
+
+/* =========================================================
+   2. PARQUETEUR — « Atelier Lattes & Chêne »
+   Chaleureux, artisanal : chêne huilé, sérif éditorial
+   ========================================================= */
+.p-pq{--ink:#2b2017;--oak:#b98450;--oak-d:#7b5230;--cream:#f4ece0;--paper:#fbf7f1;--line:#e2d4c1;--muted:#7a6a59;--sage:#5d6b4f;
+  background:var(--paper);color:var(--ink);font-family:"Karla",sans-serif;font-size:16px;line-height:1.65}
+.p-pq h1,.p-pq h2,.p-pq h3{font-family:"Cormorant Garamond",serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+.pq-head .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px;flex-wrap:wrap}
+.pq-logo{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;letter-spacing:.01em}
+.pq-logo em{color:var(--oak-d)}
+.pq-logo small{display:block;font-family:"Karla",sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.pq-nav{display:flex;gap:22px;font-size:15px;flex-wrap:wrap}
+.pq-nav a{text-decoration:none;border-bottom:1px solid transparent} .pq-nav a:hover{border-color:var(--oak)}
+.pq-hero .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center;padding-block:32px 64px}
+.pq-hero h1{font-size:clamp(42px,6.2vw,76px);font-weight:500}
+.pq-hero h1 i{color:var(--oak-d)}
+.pq-hero p{max-width:46ch;color:var(--muted);font-size:18px;margin:20px 0 28px}
+.btn-pq{display:inline-block;padding:13px 26px;border-radius:999px;background:var(--ink);color:var(--cream);text-decoration:none;font-weight:500;border:0;cursor:pointer;font:500 16px "Karla",sans-serif}
+.btn-pq.line{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.pq-ba{position:relative;aspect-ratio:4/3;max-width:100%;border-radius:4px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(60,35,15,.45)}
+.planks{position:absolute;inset:0;background:url(img/pq-salon.jpg) center/cover no-repeat}
+.planks.before{background-image:url(img/pq-salon-avant.jpg)}
+.planks.after{clip-path:inset(0 0 0 50%)}
+.pq-gal{display:grid;grid-template-columns:1fr 1.4fr;gap:22px;margin-top:30px;align-items:end}
+.pq-gal figure{margin:0}
+.pq-gal img{width:100%;max-width:100%;display:block;object-fit:cover;border-radius:2px}
+.pq-gal figure:first-child img{aspect-ratio:3/4}
+.pq-gal figure:last-child img{aspect-ratio:3/2}
+.pq-gal figcaption{font-size:14px;color:var(--muted);margin-top:8px;font-style:italic}
+.pq-ba .lbl{position:absolute;bottom:12px;padding:4px 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:rgba(251,247,241,.92);color:var(--ink);border-radius:2px}
+.pq-ba .lbl.l{left:12px} .pq-ba .lbl.r{right:12px}
+.pq-handle{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--paper);pointer-events:none}
+.pq-handle::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:var(--paper);color:var(--ink);display:grid;place-items:center;font-size:18px}
+.pq-ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.pq-cap{font-size:13px;color:var(--muted);margin-top:10px;font-style:italic}
+.pq-sec{padding-block:64px}
+.pq-sec h2{font-size:clamp(34px,4.6vw,52px);font-weight:500;margin-bottom:10px}
+.pq-kicker{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--oak-d);margin-bottom:10px}
+.pq-poses{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:30px}
+.pq-pose svg{width:100%;height:auto;aspect-ratio:1;display:block;border-radius:2px}
+.pq-pose h3{font-size:24px;margin-top:12px}
+.pq-pose p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.pq-dark{background:var(--ink);color:var(--cream)}
+.pq-dark h2{color:var(--cream)}
+.pq-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:30px;counter-reset:s;list-style:none;padding:0}
+.pq-steps li{border-top:1px solid #5a4a3b;padding-top:16px;counter-increment:s}
+.pq-steps li::before{content:"Étape " counter(s);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--oak)}
+.pq-steps h3{font-size:26px;margin:6px 0}
+.pq-steps p{margin:0;color:#cdbfae;font-size:15px}
+.pq-ess{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);margin-top:30px}
+.pq-ess div{padding:24px;border-right:1px solid var(--line)} .pq-ess div:last-child{border:0}
+.pq-ess h3{font-size:28px}
+.pq-ess .sw{height:46px;border-radius:2px;margin-bottom:14px}
+.pq-ess dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:12px 0 0}
+.pq-ess dt{color:var(--muted)} .pq-ess dd{margin:0}
+.pq-contact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;padding-block:64px;align-items:start}
+.pq-contact address{font-style:normal;color:var(--muted);margin-top:18px}
+.pq-tel{font-family:"Cormorant Garamond",serif;font-size:38px;color:var(--ink);user-select:all;display:block;margin-top:8px}
+.pq-form{display:grid;gap:16px}
+.pq-form label{display:grid;gap:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pq-form input,.pq-form select,.pq-form textarea{font:inherit;font-size:16px;text-transform:none;letter-spacing:0;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--oak);padding:8px 0;border-radius:0;width:100%}
+.pq-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pq-form .sent{background:var(--cream);color:var(--ink)}
+.pq-foot{background:var(--cream);color:var(--muted)}
+
+/* =========================================================
+   3. ÉLECTRICIEN — « Ampère Ouest »
+   Net, technique, normatif : graphite, jaune tension, mono
+   ========================================================= */
+.p-el{--ink:#15171a;--graph:#2a2e33;--volt:#f5c400;--paper:#f3f4f2;--white:#fff;--line:#d5d8d4;--muted:#5e646b;--ok:#1f8a4c;--warn:#c2410c;
+  background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans",sans-serif;font-size:16px;line-height:1.55;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px}
+.p-el h1,.p-el h2,.p-el h3{margin:0;line-height:1.1;text-wrap:balance;font-weight:600}
+.mono{font-family:"IBM Plex Mono",monospace}
+.el-head{background:var(--ink);color:#fff}
+.el-head .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:14px;flex-wrap:wrap}
+.el-logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;letter-spacing:-.01em}
+.el-logo .bolt{width:30px;height:30px;background:var(--volt);color:var(--ink);display:grid;place-items:center;font-weight:700}
+.el-nav{display:flex;gap:20px;font-size:14px;flex-wrap:wrap} .el-nav a{text-decoration:none;color:#c6cacf} .el-nav a:hover{color:var(--volt)}
+.el-hero .wrap{padding-block:56px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:end}
+.el-hero .tagline{font-size:13px;color:var(--muted);margin-bottom:14px;letter-spacing:.04em}
+.el-hero h1{font-size:clamp(38px,5.6vw,64px);letter-spacing:-.025em}
+.el-hero h1 mark{background:var(--volt);color:var(--ink);padding:0 .12em}
+.el-hero p{max-width:52ch;color:var(--muted);font-size:18px;margin:18px 0 24px}
+.btn-el{display:inline-flex;gap:8px;align-items:center;padding:13px 20px;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;border:2px solid var(--ink);cursor:pointer;font:500 15px "IBM Plex Sans",sans-serif}
+.btn-el.y{background:var(--volt);color:var(--ink);border-color:var(--ink)}
+.el-visual{position:relative;padding-bottom:40px}
+.el-visual img{width:100%;max-width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border:2px solid var(--ink);max-height:520px}
+.el-visual .el-cert{position:absolute;left:-28px;bottom:0;width:min(300px,90%);box-shadow:8px 8px 0 var(--volt)}
+.el-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.el-strip figure{margin:0;background:var(--white);border:2px solid var(--ink)}
+.el-strip img{width:100%;max-width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.el-strip figcaption{padding:10px 12px;font-size:14px;border-top:2px solid var(--ink)}
+.el-cert{background:var(--white);border:2px solid var(--ink);padding:18px;display:grid;gap:10px}
+.el-cert .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.el-cert .row:last-child{border:0;padding:0}
+.el-cert .row b{font-family:"IBM Plex Mono",monospace;font-weight:500}
+.ok{color:var(--ok)}
+.el-sec{padding-block:56px}
+.el-sec h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.02em;margin-bottom:8px}
+.el-lead{color:var(--muted);max-width:60ch;margin:0 0 28px}
+.el-grid{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);background:var(--white)}
+.el-cell{padding:22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.el-cell:nth-child(3n){border-right:0}
+.el-cell:nth-last-child(-n+3){border-bottom:0}
+.el-cell .ref{font-size:12px;color:var(--muted)}
+.el-cell h3{font-size:20px}
+.el-cell p{margin:0;font-size:15px;color:var(--muted)}
+.el-diag{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start}
+.el-checks{background:var(--white);border:2px solid var(--ink);padding:8px 0}
+.el-checks label{display:flex;gap:12px;align-items:flex-start;padding:12px 18px;cursor:pointer;border-bottom:1px solid var(--line);font-size:15px}
+.el-checks label:last-child{border:0}
+.el-checks input{width:20px;height:20px;accent-color:var(--ink);flex:none;margin-top:1px}
+.el-result{background:var(--ink);color:#fff;padding:24px;display:grid;gap:12px}
+.el-meter{height:10px;background:#3a3f46;position:relative}
+.el-meter span{position:absolute;inset:0 auto 0 0;background:var(--volt);transition:width .3s}
+.el-result h3{font-size:24px}
+.el-result p{margin:0;color:#c6cacf;font-size:15px}
+.el-pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;padding:3px 8px;border:1px solid currentColor;width:max-content}
+.el-contact .wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;padding-block:56px}
+.el-tel{font-family:"IBM Plex Mono",monospace;font-size:34px;font-weight:500;background:var(--volt);padding:4px 10px;display:inline-block;user-select:all;margin:10px 0}
+.el-form{background:var(--white);border:2px solid var(--ink);padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.el-form .full{grid-column:1/-1}
+.el-form label{display:grid;gap:4px;font-size:12px;font-family:"IBM Plex Mono",monospace;text-transform:uppercase;color:var(--muted)}
+.el-form input,.el-form select,.el-form textarea{font:inherit;font-family:"IBM Plex Sans",sans-serif;text-transform:none;font-size:15px;padding:10px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);width:100%}
+.el-form .sent{background:#fff7cc;color:var(--ink);border:1px solid var(--ink)}
+.el-foot{background:var(--ink);color:#9aa0a7}
+
+/* =========================================================
+   4. PAYSAGISTE — « Bocage & Jardins »
+   Végétal, saisonnier : vert mousse, sable, sérif douce
+   ========================================================= */
+.p-ja{--ink:#1f2a1c;--moss:#2f4a2a;--leaf:#6f9a3a;--leaf-soft:#e6eed7;--sand:#f4f0e6;--paper:#fbfaf5;--line:#dfe3d2;--muted:#5d6656;--sun:#e2a93b;
+  background:var(--paper);color:var(--ink);font-family:"Nunito Sans",sans-serif;font-size:16px;line-height:1.6}
+.p-ja h1,.p-ja h2,.p-ja h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.ja-head .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:16px;flex-wrap:wrap}
+.ja-logo{display:flex;align-items:center;gap:10px;font-family:"Fraunces",serif;font-weight:700;font-size:22px;color:var(--moss)}
+.ja-nav{display:flex;gap:20px;align-items:center;font-weight:600;font-size:15px;flex-wrap:wrap}
+.ja-nav a{text-decoration:none;color:var(--muted)} .ja-nav a:hover{color:var(--moss)}
+.btn-ja{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:12px;background:var(--moss);color:#fff;text-decoration:none;font:700 15px "Nunito Sans",sans-serif;border:0;cursor:pointer}
+.btn-ja.sun{background:var(--sun);color:var(--ink)}
+.btn-ja.light{background:#fff;color:var(--moss)}
+.ja-nav .btn-ja{color:#fff;padding:9px 16px}
+.ja-hero{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.ja-hero-in{max-width:1180px;margin:0 auto;border-radius:24px;overflow:hidden;position:relative;min-height:440px;display:flex;align-items:flex-end;
+  background:var(--moss) url(img/ja-hero.jpg) center 60%/cover no-repeat}
+.ja-hero-in::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,32,18,.88) 0%,rgba(20,32,18,.7) 45%,rgba(20,32,18,.15) 80%),linear-gradient(180deg,rgba(20,32,18,0) 40%,rgba(20,32,18,.5) 100%)}
+@media (max-width:900px){.ja-hero-in::before{background:rgba(20,32,18,.72)}}
+.ja-hero-txt{position:relative;color:#fff;padding:36px;max-width:640px}
+.ja-hero-txt h1{font-size:clamp(36px,5.4vw,60px)}
+.ja-hero-txt p{color:#e3ead9;font-size:18px;margin:14px 0 22px;max-width:50ch}
+.ja-badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ja-badges span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.ja-sec{padding-block:60px}
+.ja-sec h2{font-size:clamp(30px,4vw,44px);color:var(--moss);margin-bottom:8px}
+.ja-lead{color:var(--muted);max-width:60ch;margin:0 0 28px}
+.ja-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.ja-card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.ja-card img{width:100%;max-width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.ja-card div{padding:16px 18px 20px;display:grid;gap:6px}
+.ja-card h3{font-size:22px;color:var(--moss)}
+.ja-card p{margin:0;font-size:15px;color:var(--muted)}
+.ja-card .when{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
+.ja-credit{background:var(--moss);color:#fff;border-radius:24px;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr;overflow:hidden}
+.ja-credit-txt{padding:40px}
+.ja-credit h2{color:#fff}
+.ja-credit p{color:#d6e0cc}
+.ja-sim{background:#253c21;padding:36px;display:grid;gap:16px;align-content:center}
+.ja-sim label{font-weight:700;font-size:14px;color:#d6e0cc;display:flex;justify-content:space-between}
+.ja-sim input[type=range]{width:100%;accent-color:var(--sun)}
+.ja-sim-row{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(255,255,255,.15);padding-top:12px;font-variant-numeric:tabular-nums}
+.ja-sim-row span{color:#d6e0cc;font-size:15px}
+.ja-sim-row b{font-family:"Fraunces",serif;font-size:28px;font-weight:600}
+.ja-sim-row.big b{font-size:44px;color:var(--sun)}
+.ja-sim small{color:#a9b89e;font-size:12px;line-height:1.5}
+.ja-seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.ja-season{padding:22px;border-right:1px solid var(--line);display:grid;gap:8px;align-content:start}
+.ja-season:last-child{border-right:0}
+.ja-season h3{font-size:24px;color:var(--moss);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ja-season .m{font-size:13px;color:var(--muted);font-weight:600}
+.ja-season ul{margin:0;padding-left:18px;font-size:15px;display:grid;gap:4px}
+.ja-season.now{background:var(--leaf-soft)}
+.ja-now{font-family:"Nunito Sans",sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--moss);color:#fff;padding:3px 8px;border-radius:999px}
+.ja-split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.ja-split img{width:100%;max-width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:16px;display:block}
+.ja-quote{font-family:"Fraunces",serif;font-size:24px;line-height:1.35;color:var(--moss);margin:0 0 12px}
+.ja-contact{background:var(--sand)}
+.ja-contact .wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;padding-block:60px}
+.ja-tel{font-family:"Fraunces",serif;font-size:40px;font-weight:600;color:var(--moss);user-select:all;margin:8px 0}
+.ja-form{background:#fff;border-radius:16px;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;border:1px solid var(--line)}
+.ja-form .full{grid-column:1/-1}
+.ja-form label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.ja-form input,.ja-form select,.ja-form textarea{font:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+.ja-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ja-chips label{display:flex;flex-direction:row;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer}
+.ja-chips input{width:auto;accent-color:var(--moss)}
+.ja-form .sent{background:var(--leaf-soft);color:var(--ink)}
+.ja-foot{background:var(--moss);color:#c4d1b8}
+
+/* ---------- Bloc « Qui vient chez vous » (commun, décliné par page) ---------- */
+.who{padding-block:44px}
+.who .wrap{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:36px;align-items:center}
+.who-photo{position:relative;max-width:300px}
+.who-photo img{width:100%;max-width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.who-txt{min-width:0;display:grid;gap:12px}
+.who-txt h2{margin:0}
+.who-role{font-size:14px;font-weight:600;opacity:.8}
+.who-txt blockquote{margin:0;font-size:19px;line-height:1.45}
+.who-facts{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:4px 0 0;padding:0}
+.who-facts li{font-size:14px;padding:6px 12px}
+.who-van{display:flex;gap:14px;align-items:center;margin-top:6px}
+.who-van img{width:150px;max-width:40%;aspect-ratio:3/2;object-fit:cover;display:block}
+.who-van p{margin:0;font-size:14px}
+/* chauffagiste */
+.p-ch .who{background:#fff;border-bottom:1px solid var(--line)}
+.p-ch .who-photo img{border-radius:6px}
+.p-ch .who-photo::after{content:"Votre technicien";position:absolute;left:12px;bottom:12px;background:var(--flame);color:#fff;font:700 13px "Barlow",sans-serif;padding:4px 10px;border-radius:3px;text-transform:uppercase;letter-spacing:.06em}
+.p-ch .who-txt h2{font-size:clamp(28px,3.6vw,38px);color:var(--navy)}
+.p-ch .who-txt blockquote{color:var(--ink);border-left:4px solid var(--flame);padding-left:14px}
+.p-ch .who-facts li{background:var(--paper);border:1px solid var(--line);border-radius:4px;font-weight:500}
+.p-ch .who-van img{border-radius:4px}
+.p-ch .who-van p{color:var(--muted)}
+/* parqueteur */
+.p-pq .who{background:var(--cream)}
+.p-pq .who-photo img{border-radius:2px;box-shadow:14px 14px 0 var(--oak)}
+.p-pq .who-txt h2{font-size:clamp(32px,4.2vw,46px);font-weight:500}
+.p-pq .who-role{font-family:"Karla",sans-serif;letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:var(--oak-d);opacity:1}
+.p-pq .who-txt blockquote{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;color:var(--ink)}
+.p-pq .who-facts li{border:1px solid var(--oak);border-radius:999px;color:var(--ink)}
+/* électricien */
+.p-el .who{background:var(--white);border-bottom:2px solid var(--ink)}
+.p-el .who-photo img{border:2px solid var(--ink)}
+.p-el .who-photo::after{content:"RÉFÉRENT CHANTIER";position:absolute;left:0;bottom:0;background:var(--volt);color:var(--ink);font:600 12px "IBM Plex Mono",monospace;padding:4px 8px;border:2px solid var(--ink)}
+.p-el .who-txt h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em}
+.p-el .who-role{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);opacity:1}
+.p-el .who-txt blockquote{color:var(--ink)}
+.p-el .who-facts li{border:1px solid var(--ink);font-family:"IBM Plex Mono",monospace;font-size:13px}
+/* paysagiste */
+.p-ja .who{padding-top:36px;padding-bottom:0}
+.p-ja .who-photo img{border-radius:20px}
+.p-ja .who-txt h2{font-size:clamp(28px,3.8vw,40px);color:var(--moss)}
+.p-ja .who-role{color:var(--leaf);opacity:1;font-weight:700}
+.p-ja .who-txt blockquote{font-family:"Fraunces",serif;color:var(--moss);font-size:21px}
+.p-ja .who-facts li{background:var(--leaf-soft);border-radius:999px;color:var(--moss);font-weight:600}
+
+
+/* =========================================================
+   0. ACCUEIL — « Artiboost »
+   Prolonge la barre de démo : graphite + bleu, Barlow condensé.
+   Une seule identité claire (comme les pages métiers).
+   ========================================================= */
+.p-ho{--ink:#16181d;--paper:#f1f3f2;--card:#ffffff;--line:#d6dbdd;--muted:#556069;--blue:#1d5fc4;--blue-soft:#dde8f8;--todo:#fff3c4;
+  background:var(--paper);color:var(--ink);font-family:"Barlow",sans-serif;font-size:17px;line-height:1.6}
+.p-ho h1,.p-ho h2,.p-ho h3{font-family:"Barlow Condensed",sans-serif;line-height:1.04;margin:0;text-wrap:balance}
+.ho-sec{padding-block:56px}
+.ho-sec + .ho-sec{border-top:1px solid var(--line)}
+.ho-eyebrow{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:0 0 10px}
+.ho-sec h2{font-size:clamp(30px,4vw,44px);font-weight:700;margin-bottom:10px}
+.ho-lead{color:var(--muted);max-width:62ch;margin:0 0 28px}
+.btn-ho{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:6px;font:600 16px "Barlow",sans-serif;text-decoration:none;border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.btn-ho.line{background:transparent;color:var(--ink)}
+
+.ho-hero{background:var(--ink);color:#fff}
+.ho-hero .wrap{display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:center;padding-block:64px}
+.ho-hero .ho-eyebrow{color:#8cbcff}
+.ho-hero h1{font-size:clamp(42px,6.4vw,78px);font-weight:800;letter-spacing:-.005em}
+.ho-hero h1 b{color:#8cbcff;font-weight:800}
+.ho-hero p{color:#c4cad3;max-width:54ch;margin:20px 0 28px;font-size:18px}
+.ho-hero .btn-ho{background:#8cbcff;border-color:#8cbcff;color:var(--ink)}
+.ho-hero .btn-ho.line{background:transparent;border-color:#5d6574;color:#fff}
+.ho-illu{margin:0;min-width:0}
+.ho-illu svg{width:100%;height:auto;display:block}
+.ho-brief{border:1px solid #343a46;border-radius:8px;padding:20px 22px;display:grid;gap:0;background:#1d2027}
+.ho-brief h3{font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:#8d93a1;margin-bottom:8px}
+.ho-brief dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0 16px}
+.ho-brief dt,.ho-brief dd{padding-block:10px;border-top:1px dashed #343a46;margin:0;font-size:15px}
+.ho-brief dt{color:#8d93a1}
+.ho-brief dd{font-weight:600;text-align:right}
+
+.ho-pains{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;list-style:none;padding:0;margin:0}
+.ho-pains li{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;display:grid;gap:6px;align-content:start}
+.ho-pains b{font-family:"Barlow Condensed",sans-serif;font-size:22px;line-height:1.1}
+.ho-pains span{color:var(--muted);font-size:15px}
+
+.ho-split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.ho-approche{display:grid;gap:22px}
+.ho-photo{margin:0}
+.ho-photo img{width:100%;max-width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px;display:block}
+.ho-photo figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.ho-quote{font-family:"Barlow Condensed",sans-serif;font-size:clamp(26px,3.2vw,34px);font-weight:600;line-height:1.2;margin:0;border-left:4px solid var(--blue);padding-left:18px;text-wrap:balance}
+
+.ho-offers{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.ho-offer{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px;display:grid;gap:8px;align-content:start}
+.ho-offer h3{font-size:26px;font-weight:700}
+.ho-offer p{margin:0;color:var(--muted);font-size:16px}
+.ho-offer .ex{font-size:14px;color:var(--ink);background:var(--blue-soft);border-radius:4px;padding:8px 10px}
+.ho-small{font-size:14px;color:var(--muted);margin:18px 0 0;max-width:70ch}
+
+.ho-examples{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ho-ex{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.ho-ex:hover{border-color:var(--ink)}
+.ho-ex img{width:100%;max-width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 35%;display:block}
+.ho-ex .sw{height:52px;display:flex;align-items:flex-end;padding:10px 14px;font-size:19px;color:#fff}
+.ho-ex div{padding:16px;display:grid;gap:6px;flex:1;align-content:start}
+.ho-ex h3{font-size:22px}
+.ho-ex p{margin:0;color:var(--muted);font-size:15px}
+.ho-ex .go{margin-top:auto;padding-top:8px;font-weight:600;color:var(--blue);font-size:15px}
+.ho-fict{display:inline-block;width:max-content;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--muted);color:var(--muted);border-radius:3px;padding:2px 7px}
+
+.ho-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:st}
+.ho-steps li{counter-increment:st;border-top:3px solid var(--ink);padding-top:14px;display:grid;gap:6px;align-content:start}
+.ho-steps li::before{content:"Étape " counter(st);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.ho-steps h3{font-size:24px}
+.ho-steps p{margin:0;color:var(--muted);font-size:15px}
+.ho-rules{margin:28px 0 0;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:6px;display:grid;gap:6px;list-style:none}
+.ho-rules li{padding-left:22px;position:relative;font-size:15px}
+.ho-rules li::before{content:"";position:absolute;left:0;top:9px;width:10px;height:10px;border-radius:2px;background:var(--blue)}
+
+.ho-leon{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:start}
+.ho-mono{width:120px;height:120px;border-radius:8px;background:var(--ink);color:#8cbcff;display:grid;place-items:center;font:800 64px "Barlow Condensed",sans-serif}
+.ho-leon-txt{min-width:0;display:grid;gap:14px;max-width:66ch}
+.ho-leon-txt p{margin:0}
+
+.ho-contact{background:var(--ink);color:#fff}
+.ho-contact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding-block:56px;align-items:center}
+.ho-contact h2{color:#fff}
+.ho-contact .ho-lead{color:#c4cad3}
+.ho-coords{display:grid;gap:12px}
+.ho-coord{background:#1d2027;border:1px solid #343a46;border-radius:6px;padding:14px 16px;display:grid;gap:2px}
+.ho-coord span{font-size:13px;color:#8d93a1;letter-spacing:.08em;text-transform:uppercase}
+.ho-coord b{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:600;user-select:all;overflow-wrap:anywhere}
+.ho-coord b a{color:#fff;text-decoration:none;border-bottom:1px solid #5d6574}
+.ho-coord b a:hover{border-bottom-color:#8cbcff;color:#8cbcff}
+.ho-foot{background:#0f1115;color:#8d93a1}
+
+/* Bandeau « exemple fictif » en tête de chaque page métier */
+.fict-bar{background:#fff3c4;color:#16181d;font:500 14px "Barlow",sans-serif;border-bottom:1px solid #e5d48a}
+.fict-bar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:8px}
+.fict-bar b{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;margin-right:6px}
+.fict-bar a{font-weight:600;text-decoration:underline}
+.demo-brand{text-decoration:none}
+
+@media (max-width:900px){
+  .ho-hero .wrap,.ho-split,.ho-contact .wrap{grid-template-columns:1fr}
+  .ho-pains,.ho-examples,.ho-steps{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .ho-pains,.ho-examples,.ho-steps,.ho-offers{grid-template-columns:1fr}
+  .ho-leon{grid-template-columns:1fr}
+  .ho-mono{width:80px;height:80px;font-size:44px}
+  .tabs .tab[data-page="accueil"]{grid-column:1/-1}
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  .ch-hero .wrap,.ch-zone,.ch-contact .wrap,.pq-hero .wrap,.pq-contact .wrap,.el-hero .wrap,.el-diag,.el-contact .wrap{grid-template-columns:1fr}
+  .ch-services,.pq-poses,.pq-steps{grid-template-columns:1fr 1fr}
+  .ch-plans,.pq-ess{grid-template-columns:1fr}
+  .pq-ess div{border-right:0;border-bottom:1px solid var(--line)}
+  .el-grid{grid-template-columns:1fr 1fr}
+  .ch-split{grid-template-columns:1fr}
+  .who .wrap{grid-template-columns:minmax(0,220px) 1fr;gap:24px}
+  .ja-cards,.ja-seasons{grid-template-columns:1fr 1fr}
+  .ja-season:nth-child(2){border-right:0}
+  .ja-season:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .ja-credit,.ja-split,.ja-contact .wrap{grid-template-columns:1fr}
+  .el-visual .el-cert{left:12px}
+  .el-visual img{aspect-ratio:4/3}
+  .el-cell{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
+  .el-cell:nth-child(2n){border-right:0!important}
+}
+@media (max-width:560px){
+  .ch-services,.pq-poses,.pq-steps,.el-grid,.ch-form,.el-form,.pq-row{grid-template-columns:1fr}
+  .el-cell{border-right:0!important}
+  .pq-gal,.el-strip{grid-template-columns:1fr}
+  .who .wrap{grid-template-columns:1fr}
+  .who-photo{max-width:260px}
+  .ja-cards,.ja-seasons,.ja-form{grid-template-columns:1fr}
+  .ja-season{border-right:0!important;border-bottom:1px solid var(--line)}
+  .ja-nav a:not(.btn-ja){display:none}
+  .ja-hero-txt,.ja-credit-txt,.ja-sim{padding:24px}
+  .ja-hero-in{min-height:380px}
+  .ja-tel{font-size:32px}
+  .el-visual{padding-bottom:0}
+  .el-visual .el-cert{position:static;width:auto;margin-top:12px;box-shadow:none}
+  .tabs{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .tab{flex:1;justify-content:center;padding:8px 6px;font-size:13px}
+  .ch-nav,.pq-nav,.el-nav{display:none}
+  .ch-phone,.pq-tel{font-size:34px} .el-tel{font-size:26px}
+}
+</style>
+
+<header class="demo-bar">
+  <a class="demo-brand" href="#accueil"><b>ARTIBOOST</b><span>Projet pilote</span></a>
+  <nav class="tabs" role="tablist" aria-label="Choisir un métier">
+    <button class="tab" role="tab" id="t-accueil" data-page="accueil" aria-controls="accueil"><i style="background:#8cbcff"></i>Accueil</button>
+    <button class="tab" role="tab" id="t-chauffagiste" data-page="chauffagiste" aria-controls="chauffagiste"><i style="background:#e8611c"></i>Chauffagiste</button>
+    <button class="tab" role="tab" id="t-parqueteur" data-page="parqueteur" aria-controls="parqueteur"><i style="background:#b98450"></i>Parqueteur</button>
+    <button class="tab" role="tab" id="t-electricien" data-page="electricien" aria-controls="electricien"><i style="background:#f5c400"></i>Électricien</button>
+    <button class="tab" role="tab" id="t-paysagiste" data-page="paysagiste" aria-controls="paysagiste"><i style="background:#6f9a3a"></i>Paysagiste</button>
+  </nav>
+</header>
+
+<!-- ================= ACCUEIL ARTIBOOST ================= -->
+<main id="accueil" class="page p-ho" role="tabpanel" aria-labelledby="t-accueil">
+  <section class="ho-hero"><div class="wrap">
+    <div>
+      <p class="ho-eyebrow">Le projet pilote de Léon pour les artisans de Carquefou et Nantes</p>
+      <h1>Le projet pilote qui <b>booste</b> les artisans grâce à l'IA</h1>
+      <p>Être trouvé sur Google, avoir un site clair, faire partir devis et relances sans y passer ses soirées. Artiboost est porté par Léon, lycéen de la région nantaise : les premiers projets sont des pilotes.</p>
+      <div class="ch-ctas">
+        <a class="btn-ho" href="#ho-exemples">Voir les exemples</a>
+        <a class="btn-ho line" href="#ho-contact">Contacter Léon</a>
+      </div>
+    </div>
+    <figure class="ho-illu"><svg viewBox="0 0 520 380" role="img" aria-label="Avant : un artisan débordé le soir devant son ordinateur, devis en vrac et appels manqués. Avec l'IA : le même artisan détendu, devis envoyé, relance faite et nouvel avis client." xmlns="http://www.w3.org/2000/svg" font-family="Barlow, system-ui, sans-serif">
+  <!-- Panneau AVANT -->
+  <rect x="0" y="0" width="250" height="380" rx="14" fill="#1d2027" stroke="#343a46"/>
+  <text x="20" y="32" fill="#8d93a1" font-size="14" font-weight="600" letter-spacing="2">AVANT</text>
+  <text x="230" y="32" fill="#ff8f70" font-size="15" font-weight="600" text-anchor="end">22 h 47</text>
+  <!-- devis qui volent -->
+  <g transform="rotate(-14 52 92)"><rect x="26" y="66" width="52" height="64" rx="3" fill="#f1f3f2"/><text x="52" y="84" fill="#16181d" font-size="10" font-weight="700" text-anchor="middle">DEVIS</text><path d="M34 94h36M34 103h30M34 112h34" stroke="#b8bec6" stroke-width="3"/></g>
+  <g transform="rotate(10 104 70)"><rect x="80" y="46" width="48" height="58" rx="3" fill="#e6e9ec"/><text x="104" y="63" fill="#16181d" font-size="9" font-weight="700" text-anchor="middle">FACTURE</text><path d="M88 74h32M88 83h26M88 92h30" stroke="#b8bec6" stroke-width="3"/></g>
+  <g transform="rotate(-6 46 170)"><rect x="22" y="146" width="48" height="56" rx="3" fill="#d9dde2"/><text x="46" y="163" fill="#16181d" font-size="9" font-weight="700" text-anchor="middle">DEVIS</text><path d="M30 174h32M30 183h24" stroke="#b0b6bf" stroke-width="3"/></g>
+  <text x="180" y="104" fill="#8cbcff" font-size="34" font-weight="700">?</text>
+  <text x="206" y="140" fill="#8cbcff" font-size="24" font-weight="700">?</text>
+  <!-- artisan débordé -->
+  <rect x="90" y="215" width="70" height="82" rx="18" fill="#2f5c9e"/>
+  <path d="M104 218v30M146 218v30" stroke="#24497f" stroke-width="5"/>
+  <line x1="96" y1="232" x2="104" y2="196" stroke="#e3b48f" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="125" cy="186" r="24" fill="#e3b48f"/>
+  <path d="M101 182 Q101 158 125 158 Q149 158 149 182 Z" fill="#f0a43a"/>
+  <rect x="140" y="176" width="20" height="6" rx="3" fill="#d88c22"/>
+  <path d="M111 186l9 3M139 186l-9 3" stroke="#16181d" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="117" cy="193" r="2.4" fill="#16181d"/><circle cx="133" cy="193" r="2.4" fill="#16181d"/>
+  <path d="M116 206 Q125 199 134 206" stroke="#16181d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M153 190 q4 7 0 10 q-4 -3 0 -10z" fill="#8cbcff"/>
+  <line x1="154" y1="236" x2="166" y2="272" stroke="#e3b48f" stroke-width="11" stroke-linecap="round"/>
+  <!-- bureau, ordinateur en erreur, téléphone -->
+  <rect x="16" y="296" width="218" height="10" rx="3" fill="#3a3f4b"/>
+  <rect x="150" y="244" width="72" height="48" rx="4" fill="#2a2e37" stroke="#4a5161" stroke-width="2"/>
+  <path d="M186 254 L199 278 L173 278 Z" fill="#ff6b5b"/>
+  <text x="186" y="275" fill="#1d2027" font-size="15" font-weight="800" text-anchor="middle">!</text>
+  <rect x="142" y="290" width="88" height="6" rx="2" fill="#4a5161"/>
+  <rect x="34" y="250" width="28" height="44" rx="5" fill="#2a2e37" stroke="#4a5161" stroke-width="2"/>
+  <circle cx="60" cy="252" r="9" fill="#ff6b5b"/>
+  <text x="60" y="256.5" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">3</text>
+  <text x="20" y="336" fill="#c4cad3" font-size="14">Devis en retard, appels</text>
+  <text x="20" y="354" fill="#c4cad3" font-size="14">manqués, site introuvable</text>
+
+  <!-- Panneau AVEC L'IA -->
+  <rect x="270" y="0" width="250" height="380" rx="14" fill="#dde8f8"/>
+  <text x="290" y="32" fill="#1d5fc4" font-size="14" font-weight="600" letter-spacing="2">AVEC L'IA</text>
+  <text x="500" y="32" fill="#1d5fc4" font-size="15" font-weight="600" text-anchor="end">17 h 30</text>
+  <!-- notifications -->
+  <g font-size="13" font-weight="600" fill="#16181d">
+    <rect x="294" y="52" width="132" height="28" rx="14" fill="#fff"/><circle cx="310" cy="66" r="8" fill="#1f8a4c"/><path d="M306 66l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><text x="324" y="70.5">Devis envoyé</text>
+    <rect x="352" y="88" width="146" height="28" rx="14" fill="#fff"/><circle cx="368" cy="102" r="8" fill="#1f8a4c"/><path d="M364 102l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><text x="382" y="106.5">Relance partie</text>
+    <rect x="294" y="124" width="150" height="28" rx="14" fill="#fff"/><text x="306" y="143" fill="#e2a93b" font-size="13">★★★★★</text><text x="378" y="142.5">Nouvel avis</text>
+  </g>
+  <!-- artisan détendu -->
+  <rect x="360" y="215" width="70" height="82" rx="18" fill="#2f5c9e"/>
+  <path d="M374 218v30M416 218v30" stroke="#24497f" stroke-width="5"/>
+  <line x1="364" y1="236" x2="352" y2="272" stroke="#e3b48f" stroke-width="11" stroke-linecap="round"/>
+  <line x1="428" y1="232" x2="446" y2="204" stroke="#e3b48f" stroke-width="11" stroke-linecap="round"/>
+  <rect x="440" y="186" width="13" height="18" rx="5" fill="#e3b48f"/>
+  <rect x="444" y="178" width="6" height="12" rx="3" fill="#e3b48f"/>
+  <circle cx="395" cy="186" r="24" fill="#e3b48f"/>
+  <path d="M371 182 Q371 158 395 158 Q419 158 419 182 Z" fill="#f0a43a"/>
+  <rect x="410" y="176" width="20" height="6" rx="3" fill="#d88c22"/>
+  <path d="M385 192 q3 -4 6 0M399 192 q3 -4 6 0" stroke="#16181d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M385 202 Q395 211 405 202" stroke="#16181d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- bureau, ordinateur avec site, téléphone -->
+  <rect x="286" y="296" width="218" height="10" rx="3" fill="#b9c9e2"/>
+  <rect x="290" y="244" width="72" height="48" rx="4" fill="#fff" stroke="#1d5fc4" stroke-width="2"/>
+  <rect x="294" y="248" width="64" height="9" rx="2" fill="#1d5fc4"/>
+  <path d="M298 265h34M298 273h26M298 281h30" stroke="#c7d3e3" stroke-width="3"/>
+  <circle cx="347" cy="275" r="8" fill="#1f8a4c"/><path d="M343 275l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <rect x="282" y="290" width="88" height="6" rx="2" fill="#9fb3cf"/>
+  <rect x="458" y="244" width="30" height="50" rx="6" fill="#16181d"/>
+  <rect x="461" y="250" width="24" height="36" rx="2" fill="#fff"/>
+  <rect x="463" y="256" width="20" height="9" rx="2" fill="#1d5fc4"/>
+  <path d="M464 271h18M464 277h12" stroke="#c7d3e3" stroke-width="2.5"/>
+  <text x="290" y="336" fill="#16181d" font-size="14">Les outils travaillent,</text>
+  <text x="290" y="354" fill="#16181d" font-size="14">l'artisan reste sur ses chantiers</text>
+
+  <!-- l'IA qui fait le lien -->
+  <circle cx="260" cy="190" r="26" fill="#1d5fc4" stroke="#16181d" stroke-width="5"/>
+  <path d="M260 172 Q262 188 278 190 Q262 192 260 208 Q258 192 242 190 Q258 188 260 172Z" fill="#fff"/>
+  <circle cx="271" cy="177" r="3" fill="#fff"/>
+</svg>
+</figure>
+  </div></section>
+
+  <section class="ho-sec"><div class="wrap">
+    <p class="ho-eyebrow">Le constat</p>
+    <h2>Ce qui fait perdre du temps et des clients</h2>
+    <p class="ho-lead">Beaucoup d'artisans sont débordés de travail, mais une partie des clients ne les trouve pas, et la paperasse grignote les soirées.</p>
+    <ul class="ho-pains">
+      <li><b>Pas de site, ou un site daté</b><span>Illisible sur téléphone, sans photos récentes, sans moyen simple de demander un devis.</span></li>
+      <li><b>Peu visible sur Google</b><span>Fiche incomplète, peu d'avis : le client appelle le concurrent qui apparaît en premier.</span></li>
+      <li><b>Devis faits à la main</b><span>Rédigés le soir après le chantier, parfois plusieurs jours après la visite.</span></li>
+      <li><b>Relances oubliées</b><span>Devis sans réponse, factures en retard : personne n'a le temps de relancer.</span></li>
+    </ul>
+  </div></section>
+
+  <section class="ho-sec"><div class="wrap ho-split">
+    <div>
+      <p class="ho-eyebrow">L'approche</p>
+      <h2>On commence par écouter</h2>
+      <p class="ho-lead" style="margin-bottom:0">Pas de solution toute faite. Au premier rendez-vous, Léon vous demande ce qui vous fait perdre le plus de temps ou d'argent, puis propose une seule amélioration, celle qui compte le plus pour vous.</p>
+    </div>
+    <div class="ho-approche">
+      <figure class="ho-photo"><img src="img/pq-atelier.jpg" alt="Artisan ponçant une planche de bois dans son atelier" loading="lazy"><figcaption>Photo d'illustration (Pexels).</figcaption></figure>
+      <p class="ho-quote">Un artisan doit passer son temps sur les chantiers, pas devant un ordinateur. Les outils doivent travailler pour lui.</p>
+    </div>
+  </div></section>
+
+  <section class="ho-sec"><div class="wrap">
+    <p class="ho-eyebrow">Ce qu'Artiboost peut faire</p>
+    <h2>Quatre leviers, choisis selon vos besoins</h2>
+    <p class="ho-lead">L'IA sert à aller vite : rédiger, trier, relancer. Vous gardez la main sur ce qui part à vos clients.</p>
+    <div class="ho-offers">
+      <article class="ho-offer"><h3>Visibilité Google</h3><p>Fiche d'établissement complète, photos de chantiers, demande d'avis aux clients satisfaits.</p><span class="ex">Pour qu'on vous trouve quand on cherche « chauffagiste Carquefou ».</span></article>
+      <article class="ho-offer"><h3>Site web</h3><p>Une page claire, lisible sur téléphone, avec votre numéro et un formulaire de devis bien visibles.</p><span class="ex">Les quatre exemples ci-dessous montrent à quoi cela peut ressembler.</span></article>
+      <article class="ho-offer"><h3>Devis et relances automatisés</h3><p>Modèles de devis préremplis, relance automatique des devis sans réponse et des factures en retard.</p><span class="ex">Le devis part le jour de la visite, la relance part toute seule.</span></article>
+      <article class="ho-offer"><h3>L'IA au quotidien</h3><p>Prise en main d'outils d'IA pour rédiger un courrier, comprendre un document administratif ou préparer un dossier d'aides.</p><span class="ex">Une heure de prise en main, sur vos propres exemples.</span></article>
+    </div>
+    <p class="ho-small">Artiboost apporte des outils et de l'information, pas de conseil juridique ni de comptabilité : ces sujets restent l'affaire de votre expert-comptable et des conseillers spécialisés.</p>
+  </div></section>
+
+  <section class="ho-sec" id="ho-exemples"><div class="wrap">
+    <p class="ho-eyebrow">Exemples</p>
+    <h2>Un site, quatre métiers, quatre styles</h2>
+    <p class="ho-lead">Chaque site est conçu pour son métier et ses clients. Ces entreprises sont fictives : elles servent à montrer ce qu'Artiboost peut faire pour la vôtre.</p>
+    <div class="ho-examples">
+      <a class="ho-ex" href="#chauffagiste"><img src="img/ho-chauffagiste.jpg" alt="Technicien chauffagiste réglant les raccords en cuivre d'une chaudière murale" loading="lazy"><span class="sw" style="background:#13294a;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase">Erdre Thermique</span><div><span class="ho-fict">Exemple fictif</span><h3>Chauffagiste</h3><p>Rassurant et réactif : urgence en tête de page, contrats d'entretien, aides à la rénovation.</p><span class="go">Ouvrir l'exemple →</span></div></a>
+      <a class="ho-ex" href="#parqueteur"><img src="img/ho-parqueteur.jpg" alt="Artisan ponçant une planche de bois dans son atelier" loading="lazy"><span class="sw" style="background:#7b5230;font-family:'Cormorant Garamond',serif;font-weight:600">Atelier Lattes &amp; Chêne</span><div><span class="ho-fict">Exemple fictif</span><h3>Parqueteur</h3><p>Chaleureux et artisanal : avant/après à faire glisser, types de pose, essences de bois.</p><span class="go">Ouvrir l'exemple →</span></div></a>
+      <a class="ho-ex" href="#electricien"><img src="img/ho-electricien.jpg" alt="Électricien casqué câblant une armoire électrique" loading="lazy"><span class="sw" style="background:#15171a;font-family:'IBM Plex Sans',sans-serif;font-weight:600"><span style="background:#f5c400;color:#15171a;padding:0 6px;margin-right:8px">A</span>Ampère Ouest</span><div><span class="ho-fict">Exemple fictif</span><h3>Électricien</h3><p>Net et technique : qualifications affichées, diagnostic express de l'installation.</p><span class="go">Ouvrir l'exemple →</span></div></a>
+      <a class="ho-ex" href="#paysagiste"><img src="img/ho-paysagiste.jpg" alt="Jardinier plantant un arbuste dans un massif" loading="lazy"><span class="sw" style="background:#2f4a2a;font-family:'Fraunces',serif;font-weight:600">Bocage &amp; Jardins</span><div><span class="ho-fict">Exemple fictif</span><h3>Paysagiste</h3><p>Végétal et saisonnier : simulateur de crédit d'impôt, calendrier du jardin.</p><span class="go">Ouvrir l'exemple →</span></div></a>
+    </div>
+  </div></section>
+
+  <section class="ho-sec"><div class="wrap">
+    <p class="ho-eyebrow">Déroulé d'un pilote</p>
+    <h2>Du premier échange au bilan</h2>
+    <p class="ho-lead">Un pilote dure quelques semaines et porte sur une seule amélioration, mesurée avant et après.</p>
+    <ol class="ho-steps">
+      <li><h3>Entretien</h3><p>Une demi-heure pour comprendre votre métier, vos clients et ce qui vous fait perdre du temps.</p></li>
+      <li><h3>Proposition</h3><p>Une amélioration prioritaire, expliquée simplement, que vous acceptez ou non.</p></li>
+      <li><h3>Réalisation</h3><p>Léon met en place l'outil ou le site, avec vos photos et vos mots, puis vous montre comment vous en servir.</p></li>
+      <li><h3>Bilan</h3><p>On compare avant et après : demandes de contact, avis Google, temps gagné. Si vous êtes satisfait, un témoignage.</p></li>
+    </ol>
+    <ul class="ho-rules">
+      <li>Aucun engagement pour la suite.</li>
+      <li>Une convention d'une page est signée par vous et par un parent de Léon.</li>
+      <li>Le nom de domaine et l'hébergement sont à votre nom et réglés par vous directement : le site vous appartient.</li>
+      <li>Un parent de Léon est présent aux premiers rendez-vous.</li>
+    </ul>
+  </div></section>
+
+  <section class="ho-sec"><div class="wrap ho-leon">
+    <div class="ho-mono" aria-hidden="true">L</div>
+    <div class="ho-leon-txt">
+      <p class="ho-eyebrow" style="margin:0">Qui est derrière Artiboost</p>
+      <h2>Je m'appelle Léon</h2>
+      <p>Je suis en seconde dans la région nantaise et je m'intéresse aux entreprises et à leur fonctionnement. J'ai déjà construit un tableau de bord de suivi d'ETF en m'appuyant sur l'IA ; je veux maintenant mettre ces outils au service des artisans de ma région.</p>
+      <p>Je suis mineur : Artiboost est un projet, pas une entreprise. Les pilotes me permettent d'apprendre sur le terrain, à votre contact, et je vous demanderai un retour honnête à la fin.</p>
+    </div>
+  </div></section>
+
+  <section class="ho-contact" id="ho-contact"><div class="wrap">
+    <div>
+      <h2 style="font-size:clamp(30px,4vw,44px);font-weight:700">Parlons de votre entreprise</h2>
+      <p class="ho-lead" style="margin:10px 0 0">Un simple e-mail suffit pour fixer un premier rendez-vous de découverte, sans engagement.</p>
+    </div>
+    <div class="ho-coords">
+      <div class="ho-coord"><span>E-mail</span><b><a href="mailto:leon.mainchain@gmail.com">leon.mainchain@gmail.com</a></b></div>
+    </div>
+  </div></section>
+  <footer class="ho-foot"><p class="demo-note wrap">Artiboost est un projet lycéen, pas une entreprise. Erdre Thermique, Atelier Lattes &amp; Chêne, Ampère Ouest et Bocage &amp; Jardins sont des entreprises fictives créées pour les exemples. Images des cartes d'exemples générées par IA ; autres photos : Pexels (licence libre).</p></footer>
+</main>
+
+<!-- ================= CHAUFFAGISTE ================= -->
+<main id="chauffagiste" class="page p-ch" role="tabpanel" aria-labelledby="t-chauffagiste" hidden>
+  <div class="fict-bar"><div class="wrap"><span><b>Exemple fictif</b>Erdre Thermique n'existe pas : ce site montre ce qu'Artiboost peut réaliser pour un chauffagiste.</span><a href="#accueil">← Retour à Artiboost</a></div></div>
+  <div class="ch-urgence"><div class="wrap">
+    <span><strong>PANNE DE CHAUFFAGE ?</strong> Dépannage sous 24 h, 7 j/7 en période de chauffe</span>
+    <span>Appelez le <b>02 40 00 18 24</b></span>
+  </div></div>
+  <div class="ch-head"><div class="wrap">
+    <div class="ch-logo">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="4" fill="#13294a"/><path d="M17 6c2 5 7 7 7 13a7 7 0 0 1-14 0c0-3 1.5-5 3-6 0 2 1 3.5 2.5 4C15 13 15 9 17 6z" fill="#e8611c"/></svg>
+      Erdre Thermique
+    </div>
+    <nav class="ch-nav"><a href="#chauffagiste">Services</a><a href="#chauffagiste">Contrats</a><a href="#chauffagiste">Aides</a><a href="#chauffagiste">Contact</a></nav>
+  </div></div>
+
+  <section class="ch-hero"><div class="wrap">
+    <div>
+      <h1>Votre maison au chaud <em>tout l'hiver</em>, sans mauvaise surprise</h1>
+      <p>Installation, entretien et dépannage de chaudières et de pompes à chaleur à Carquefou et dans l'est nantais. Un technicien qui connaît votre installation, un devis clair, un rendez-vous tenu.</p>
+      <div class="ch-ctas">
+        <a class="btn-ch fire" href="#ch-contact">Demander un dépannage</a>
+        <a class="btn-ch ghost" href="#ch-contrats">Voir les contrats d'entretien</a>
+      </div>
+    </div>
+    <div class="ch-gauge" aria-label="Chiffres clés">
+      <h3>Erdre Thermique en chiffres</h3>
+      <div class="ch-gauge-row"><span>Délai moyen de dépannage</span><b>&lt; 24 h</b></div>
+      <div class="ch-gauge-row"><span>Chaudières entretenues par an</span><b>650</b></div>
+      <div class="ch-gauge-row"><span>Qualification</span><b>RGE QualiPAC</b></div>
+      <div class="ch-gauge-row"><span>Installé à Carquefou depuis</span><b>2009</b></div>
+    </div>
+  </div></section>
+
+  <section class="who"><div class="wrap">
+    <div class="who-photo"><img src="img/ch-artisan.jpg" alt="Mathieu Le Goff, technicien chauffagiste, en tenue de travail bleue, tablette à la main"></div>
+    <div class="who-txt">
+      <span class="who-role">Mathieu Le Goff, fondateur et technicien</span>
+      <h2>C'est moi qui viens chez vous</h2>
+      <blockquote>« Pas de sous-traitant, pas de commercial : je fais le diagnostic, je vous explique la panne sur la tablette, et le devis part le jour même. »</blockquote>
+      <ul class="who-facts"><li>15 ans d'expérience</li><li>Surchaussures et bâche de protection</li><li>Chantier laissé propre</li></ul>
+      <div class="who-van"><img src="img/ch-camion.jpg" alt="Camionnette utilitaire blanche propre garée dans une rue"><p>Le camion atelier est équipé des pièces courantes : la plupart des pannes sont réparées dès le premier passage.</p></div>
+    </div>
+  </div></section>
+
+  <section class="ch-sec"><div class="wrap">
+    <h2>Ce que nous faisons</h2>
+    <p class="ch-lead">Gaz, fioul ou pompe à chaleur : nous intervenons sur toutes les marques courantes et vous conseillons sans pousser au remplacement.</p>
+    <div class="ch-services">
+      <article class="ch-serv"><span class="ch-tag">Urgence</span><h3>Dépannage</h3><p>Plus d'eau chaude, chaudière en sécurité, radiateurs froids : diagnostic et réparation, pièces courantes dans le camion.</p></article>
+      <article class="ch-serv"><span class="ch-tag">Obligatoire</span><h3>Entretien annuel</h3><p>Visite réglementaire, contrôle de combustion, attestation remise le jour même pour votre assurance.</p></article>
+      <article class="ch-serv"><span class="ch-tag">Économies</span><h3>Pompe à chaleur</h3><p>Étude, pose et mise en service d'une PAC air-eau, avec montage du dossier d'aides.</p></article>
+      <article class="ch-serv"><span class="ch-tag">Confort</span><h3>Plancher chauffant</h3><p>Rénovation ou neuf, désembouage des circuits et régulation pièce par pièce.</p></article>
+    </div>
+  </div></section>
+
+  <section class="ch-sec" style="padding-top:0"><div class="wrap ch-split">
+    <img src="img/ch-entretien.jpg" alt="Technicien réglant le circulateur d'une chaudière murale" loading="lazy">
+    <div>
+      <h2>L'entretien, fait sérieusement</h2>
+      <p class="ch-lead" style="margin-bottom:18px">Une visite d'une heure environ, pas un passage éclair. Votre technicien vous explique ce qu'il a vérifié.</p>
+      <ul class="ch-checks">
+        <li>Nettoyage du corps de chauffe et du brûleur</li>
+        <li>Mesure du monoxyde de carbone et du rendement</li>
+        <li>Contrôle de la pression et des sécurités</li>
+        <li>Attestation remise sur place, valable pour votre assureur</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="ch-sec ch-band" id="ch-contrats"><div class="wrap">
+    <h2>Contrats d'entretien</h2>
+    <p class="ch-lead">Un prix annuel fixe, la visite planifiée pour vous avant l'hiver. Tarifs indicatifs TTC.</p>
+    <div class="ch-plans">
+      <div class="ch-plan"><h3>Essentiel</h3><div class="ch-price">129 € <small>/ an</small></div><ul><li>Visite annuelle obligatoire</li><li>Attestation d'entretien</li><li>Déplacement inclus</li></ul></div>
+      <div class="ch-plan best"><h3>Sérénité</h3><div class="ch-price">189 € <small>/ an</small></div><ul><li>Tout l'Essentiel</li><li>Dépannage prioritaire sous 24 h</li><li>Main-d'œuvre des dépannages incluse</li></ul></div>
+      <div class="ch-plan"><h3>Pompe à chaleur</h3><div class="ch-price">219 € <small>/ an</small></div><ul><li>Contrôle étanchéité fluide</li><li>Nettoyage unité extérieure</li><li>Réglage de la loi d'eau</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="ch-sec"><div class="wrap ch-zone">
+    <div>
+      <h2>Zone d'intervention</h2>
+      <p class="ch-lead">Moins de 20 minutes de route depuis notre atelier, c'est ce qui nous permet d'être rapides.</p>
+      <ul class="ch-communes"><li>Carquefou</li><li>Sainte-Luce-sur-Loire</li><li>Thouaré-sur-Loire</li><li>La Chapelle-sur-Erdre</li><li>Sucé-sur-Erdre</li><li>Mauves-sur-Loire</li><li>Nantes Est</li></ul>
+    </div>
+    <div class="ch-aides">
+      <img src="img/ch-pac.jpg" alt="Pompe à chaleur air-eau installée contre la façade d'une maison" loading="lazy">
+      <h3>Aides à la rénovation</h3>
+      <p>Grâce à notre qualification RGE, votre pompe à chaleur peut être éligible à MaPrimeRénov' et aux primes CEE. Nous vérifions vos droits et préparons le dossier avec vous avant de signer le devis.</p>
+    </div>
+  </div></section>
+
+  <section class="ch-contact" id="ch-contact"><div class="wrap">
+    <div>
+      <h2>Un souci ? Appelez-nous</h2>
+      <p style="color:#c9d5e6">Du lundi au samedi, 8 h – 19 h. Urgences le dimanche d'octobre à mars.</p>
+      <div class="ch-phone">02 40 00 18 24</div>
+      <p style="color:#c9d5e6;font-size:15px">Ou décrivez votre problème, on vous rappelle dans la demi-journée.</p>
+    </div>
+    <form class="ch-form" data-demo>
+      <label>Nom<input id="ch-nom" required placeholder="Martin Dupont"></label>
+      <label>Téléphone<input id="ch-tel" required inputmode="tel" placeholder="06 12 34 56 78"></label>
+      <label>Appareil<select id="ch-app"><option>Chaudière gaz</option><option>Chaudière fioul</option><option>Pompe à chaleur</option><option>Je ne sais pas</option></select></label>
+      <label>Demande<select id="ch-type"><option>Panne / dépannage</option><option>Entretien annuel</option><option>Devis remplacement</option></select></label>
+      <label class="full">Description<textarea id="ch-msg" rows="3" placeholder="Ex. : la chaudière s'est mise en sécurité ce matin, code F28"></textarea></label>
+      <div class="full"><button class="btn-ch fire" type="submit">Être rappelé</button></div>
+    </form>
+  </div></section>
+  <footer class="ch-foot"><p class="demo-note wrap">Site de démonstration réalisé par Artiboost. Erdre Thermique est une entreprise fictive, ses artisans aussi ; numéros et tarifs donnés à titre d'exemple. Photos : Pexels (licence libre).</p></footer>
+</main>
+
+<!-- ================= PARQUETEUR ================= -->
+<main id="parqueteur" class="page p-pq" role="tabpanel" aria-labelledby="t-parqueteur" hidden>
+  <div class="fict-bar"><div class="wrap"><span><b>Exemple fictif</b>Atelier Lattes &amp; Chêne n'existe pas : ce site montre ce qu'Artiboost peut réaliser pour un parqueteur.</span><a href="#accueil">← Retour à Artiboost</a></div></div>
+  <header class="pq-head"><div class="wrap">
+    <div class="pq-logo">Atelier Lattes <em>&amp;</em> Chêne<small>Parqueteur · Carquefou</small></div>
+    <nav class="pq-nav"><a href="#parqueteur">Réalisations</a><a href="#parqueteur">Poses</a><a href="#parqueteur">Essences</a><a href="#parqueteur">Contact</a></nav>
+  </div></header>
+
+  <section class="pq-hero"><div class="wrap">
+    <div>
+      <p class="pq-kicker">Pose · Rénovation · Vitrification</p>
+      <h1>Rendre au bois <i>sa chaleur</i> d'origine</h1>
+      <p>Ponçage, huilage, pose traditionnelle de parquets massifs. Nous redonnons vie aux parquets anciens des maisons de l'est nantais et posons les vôtres comme on le faisait il y a cent ans.</p>
+      <div class="ch-ctas" style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn-pq" href="#pq-contact">Estimer mon chantier</a>
+        <a class="btn-pq line" href="#pq-poses">Les types de pose</a>
+      </div>
+    </div>
+    <div>
+      <div class="pq-ba" id="pq-ba">
+        <div class="planks before"></div>
+        <div class="planks after" id="pq-after"></div>
+        <span class="lbl l">Avant</span><span class="lbl r">Après</span>
+        <div class="pq-handle" id="pq-handle"></div>
+        <input type="range" id="pq-slider" min="0" max="100" value="50" aria-label="Comparer avant et après rénovation">
+      </div>
+      <p class="pq-cap">Faites glisser : séjour à Thouaré-sur-Loire, parquet chêne poncé puis huilé teinte naturelle.</p>
+    </div>
+  </div></section>
+
+  <section class="who"><div class="wrap">
+    <div class="who-photo"><img src="img/pq-artisan-pose.jpg" alt="Julien Moreau, parqueteur, casque antibruit, posant des lames de chêne au maillet"></div>
+    <div class="who-txt">
+      <span class="who-role">Julien Moreau · Fondateur de l'atelier</span>
+      <h2>Le même artisan, de la visite à la dernière couche d'huile</h2>
+      <blockquote>« J'ai appris le métier chez les Compagnons. Chaque parquet que je rénove, je le traite comme s'il était chez moi. »</blockquote>
+      <ul class="who-facts"><li>Ancien Compagnon du Devoir</li><li>Ponçage sans poussière</li><li>Meubles déplacés et remis en place</li></ul>
+    </div>
+  </div></section>
+
+  <section class="pq-sec" id="pq-poses" style="border-top:1px solid var(--line)"><div class="wrap">
+    <p class="pq-kicker">Savoir-faire</p>
+    <h2>Quatre poses, quatre caractères</h2>
+    <div class="pq-poses">
+      <div class="pq-pose">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><pattern id="anglaise" width="60" height="16" patternUnits="userSpaceOnUse"><rect width="60" height="8" fill="#c99360" stroke="#7b5230" stroke-width=".8"/><rect x="-30" y="8" width="60" height="8" fill="#d4a271" stroke="#7b5230" stroke-width=".8"/><rect x="30" y="8" width="60" height="8" fill="#d4a271" stroke="#7b5230" stroke-width=".8"/></pattern></defs><rect width="120" height="120" fill="url(#anglaise)"/></svg>
+        <h3>À l'anglaise</h3><p>Lames décalées, intemporelle, adaptée à toutes les pièces.</p>
+      </div>
+      <div class="pq-pose">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><pattern id="baton" width="40" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="20" height="20" fill="#c99360" stroke="#7b5230" stroke-width=".8"/><rect x="20" width="20" height="10" fill="#d4a271" stroke="#7b5230" stroke-width=".8"/><rect x="20" y="10" width="20" height="10" fill="#d4a271" stroke="#7b5230" stroke-width=".8"/></pattern></defs><rect width="120" height="120" fill="url(#baton)"/></svg>
+        <h3>Bâton rompu</h3><p>Lames à angle droit en zigzag, l'élégance haussmannienne.</p>
+      </div>
+      <div class="pq-pose">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><pattern id="hongrie" width="24" height="28" patternUnits="userSpaceOnUse"><path d="M0 0 L12 7 L12 21 L0 14Z" fill="#c99360" stroke="#7b5230" stroke-width=".8"/><path d="M12 7 L24 0 L24 14 L12 21Z" fill="#d4a271" stroke="#7b5230" stroke-width=".8"/><path d="M0 14 L12 21 L12 35 L0 28Z" fill="#c99360" stroke="#7b5230" stroke-width=".8"/><path d="M12 21 L24 14 L24 28 L12 35Z" fill="#d4a271" stroke="#7b5230" stroke-width=".8"/></pattern></defs><rect width="120" height="120" fill="url(#hongrie)"/></svg>
+        <h3>Point de Hongrie</h3><p>Coupes en biais formant des chevrons parfaits.</p>
+      </div>
+      <div class="pq-pose">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><pattern id="damier" width="40" height="40" patternUnits="userSpaceOnUse"><g stroke="#7b5230" stroke-width=".8"><rect width="20" height="6.67" fill="#c99360"/><rect y="6.67" width="20" height="6.67" fill="#d4a271"/><rect y="13.33" width="20" height="6.67" fill="#c99360"/><rect x="20" width="6.67" height="20" fill="#d4a271"/><rect x="26.67" width="6.67" height="20" fill="#c99360"/><rect x="33.33" width="6.67" height="20" fill="#d4a271"/><rect y="20" width="6.67" height="20" fill="#d4a271"/><rect x="6.67" y="20" width="6.67" height="20" fill="#c99360"/><rect x="13.33" y="20" width="6.67" height="20" fill="#d4a271"/><rect x="20" y="20" width="20" height="6.67" fill="#c99360"/><rect x="20" y="26.67" width="20" height="6.67" fill="#d4a271"/><rect x="20" y="33.33" width="20" height="6.67" fill="#c99360"/></g></pattern></defs><rect width="120" height="120" fill="url(#damier)"/></svg>
+        <h3>Point de Versailles</h3><p>Panneaux en damier, pour un salon de caractère.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="pq-sec" style="padding-top:0"><div class="wrap">
+    <p class="pq-kicker">Réalisations</p>
+    <h2>Quelques chantiers récents</h2>
+    <div class="pq-gal">
+      <figure><img src="img/pq-pose.jpg" alt="Pièce lumineuse avec parquet en chêne clair, arches et grand miroir" loading="lazy"><figcaption>Maison de maître, Sucé-sur-Erdre : restauration du parquet d'origine.</figcaption></figure>
+      <figure><img src="img/pq-atelier.jpg" alt="Artisan ponçant une planche de bois à la ponceuse électrique" loading="lazy"><figcaption>À l'atelier : préparation des lames avant pose.</figcaption></figure>
+    </div>
+  </div></section>
+
+  <section class="pq-sec pq-dark"><div class="wrap">
+    <p class="pq-kicker" style="color:var(--oak)">Déroulé d'un chantier</p>
+    <h2>De la visite au premier pas sur le bois</h2>
+    <ol class="pq-steps">
+      <li><h3>Visite</h3><p>Mesure du taux d'humidité de la chape, relevé des surfaces, choix des finitions sur échantillons.</p></li>
+      <li><h3>Devis</h3><p>Détaillé au m², remis sous 72 h, sans frais cachés.</p></li>
+      <li><h3>Chantier</h3><p>Ponçage avec aspiration, pose ou réparation, trois couches d'huile ou de vitrificateur.</p></li>
+      <li><h3>Livraison</h3><p>Conseils d'entretien et visite de contrôle à six mois.</p></li>
+    </ol>
+  </div></section>
+
+  <section class="pq-sec"><div class="wrap">
+    <p class="pq-kicker">Matière</p>
+    <h2>Les essences que nous posons</h2>
+    <div class="pq-ess">
+      <div><div class="sw" style="background:linear-gradient(90deg,#c99360,#d9ab7a,#c08955)"></div><h3>Chêne</h3><p style="margin:0;color:var(--muted);font-size:15px">Le classique : robuste, il se ponce plusieurs fois et vit des décennies.</p><dl><dt>Dureté</dt><dd>Bonne</dd><dt>Prix indicatif</dt><dd>à partir de 65 €/m² posé</dd></dl></div>
+      <div><div class="sw" style="background:linear-gradient(90deg,#6b4a32,#7d5a3f,#5d3f2a)"></div><h3>Noyer</h3><p style="margin:0;color:var(--muted);font-size:15px">Brun profond et veiné, pour une pièce à vivre chaleureuse.</p><dl><dt>Dureté</dt><dd>Moyenne</dd><dt>Prix indicatif</dt><dd>à partir de 95 €/m² posé</dd></dl></div>
+      <div><div class="sw" style="background:linear-gradient(90deg,#e3cfa8,#ecdcba,#dac39a)"></div><h3>Frêne</h3><p style="margin:0;color:var(--muted);font-size:15px">Clair et lumineux, il agrandit visuellement les petites pièces.</p><dl><dt>Dureté</dt><dd>Très bonne</dd><dt>Prix indicatif</dt><dd>à partir de 70 €/m² posé</dd></dl></div>
+    </div>
+  </div></section>
+
+  <section class="pq-contact" id="pq-contact" style="background:var(--cream)"><div class="wrap">
+    <div>
+      <p class="pq-kicker">Contact</p>
+      <h2 style="font-size:clamp(34px,4.6vw,52px);font-weight:500">Parlons de votre sol</h2>
+      <p style="color:var(--muted);max-width:44ch">Indiquez la surface et l'état actuel, Julien vous rappelle pour fixer une visite.</p>
+      <span class="pq-tel">02 40 00 47 12</span>
+      <address>Atelier : rue de la Fleuriaye, 44470 Carquefou<br>Du lundi au vendredi, 8 h – 18 h</address>
+    </div>
+    <form class="pq-form" data-demo>
+      <div class="pq-row"><label>Nom<input id="pq-nom" required placeholder="Claire Lemoine"></label><label>Téléphone<input id="pq-tel" required inputmode="tel" placeholder="06 12 34 56 78"></label></div>
+      <div class="pq-row"><label>Travaux<select id="pq-type"><option>Rénovation d'un parquet existant</option><option>Pose d'un parquet neuf</option><option>Escalier</option></select></label><label>Surface (m²)<input id="pq-surf" type="number" min="1" placeholder="35"></label></div>
+      <label>Votre projet<textarea id="pq-msg" rows="3" placeholder="Ex. : séjour en chêne des années 70, rayé, on aimerait une teinte plus claire"></textarea></label>
+      <div><button class="btn-pq" type="submit">Demander une visite</button></div>
+    </form>
+  </div></section>
+  <footer class="pq-foot"><p class="demo-note wrap">Site de démonstration réalisé par Artiboost. Atelier Lattes &amp; Chêne est une entreprise fictive, ses artisans aussi ; adresse, numéros et tarifs donnés à titre d'exemple. Photos : Pexels (licence libre).</p></footer>
+</main>
+
+<!-- ================= ÉLECTRICIEN ================= -->
+<main id="electricien" class="page p-el" role="tabpanel" aria-labelledby="t-electricien" hidden>
+  <div class="fict-bar"><div class="wrap"><span><b>Exemple fictif</b>Ampère Ouest n'existe pas : ce site montre ce qu'Artiboost peut réaliser pour un électricien.</span><a href="#accueil">← Retour à Artiboost</a></div></div>
+  <header class="el-head"><div class="wrap">
+    <div class="el-logo"><span class="bolt" aria-hidden="true">A</span>Ampère Ouest</div>
+    <nav class="el-nav"><a href="#electricien">Prestations</a><a href="#electricien">Diagnostic</a><a href="#electricien">Certifications</a><a href="#electricien">Contact</a></nav>
+  </div></header>
+
+  <section class="el-hero"><div class="wrap">
+    <div>
+      <p class="tagline mono">ÉLECTRICITÉ GÉNÉRALE · CARQUEFOU (44470)</p>
+      <h1>Une installation <mark>aux normes</mark>, une maison en sécurité</h1>
+      <p>Mise en conformité, rénovation de tableau, borne de recharge pour véhicule électrique. Travail propre, schéma de votre installation remis en fin de chantier.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn-el y" href="#el-diag">Tester mon installation</a>
+        <a class="btn-el" href="#el-contact">Demander un devis</a>
+      </div>
+    </div>
+    <div class="el-visual">
+    <img src="img/el-hero-panel.jpg" alt="Tableau électrique résidentiel en cours de câblage, disjoncteurs neufs">
+    <div class="el-cert" aria-label="Qualifications">
+      <div class="row"><span>Qualification</span><b class="ok">Qualifelec ✓</b></div>
+      <div class="row"><span>Bornes de recharge</span><b class="ok">IRVE P1 ✓</b></div>
+      <div class="row"><span>Norme appliquée</span><b>NF C 15-100</b></div>
+      <div class="row"><span>Attestation Consuel</span><b>Fournie</b></div>
+      <div class="row"><span>Garantie décennale</span><b class="ok">À jour ✓</b></div>
+    </div>
+    </div>
+  </div></section>
+
+  <section class="who"><div class="wrap">
+    <div class="who-photo"><img src="img/el-artisan.jpg" alt="Yanis Martin, électricien, casque et tenue de travail, devant une armoire électrique"></div>
+    <div class="who-txt">
+      <span class="who-role">YANIS MARTIN // GÉRANT, ÉLECTRICIEN QUALIFIÉ</span>
+      <h2>Un seul interlocuteur, du devis au Consuel</h2>
+      <blockquote>« Je vous remets le schéma de votre installation en fin de chantier. Si un jour quelqu'un d'autre intervient, il saura exactement ce qui a été fait. »</blockquote>
+      <ul class="who-facts"><li>Habilitation électrique à jour</li><li>Tenue et EPI fournis</li><li>Réponse sous 48 h</li></ul>
+    </div>
+  </div></section>
+
+  <section class="el-sec"><div class="wrap">
+    <h2>Prestations</h2>
+    <p class="el-lead">Pour les maisons individuelles, de la prise qui ne fonctionne plus à la rénovation complète.</p>
+    <div class="el-grid">
+      <article class="el-cell"><span class="ref mono">01 — SÉCURITÉ</span><h3>Mise en conformité</h3><p>Différentiels 30 mA, liaison équipotentielle salle de bains, mise à la terre.</p></article>
+      <article class="el-cell"><span class="ref mono">02 — TABLEAU</span><h3>Tableau électrique</h3><p>Remplacement des anciens fusibles par un tableau neuf repéré pièce par pièce.</p></article>
+      <article class="el-cell"><span class="ref mono">03 — MOBILITÉ</span><h3>Borne de recharge</h3><p>Wallbox 7 kW installée par un électricien IRVE, éligible au crédit d'impôt.</p></article>
+      <article class="el-cell"><span class="ref mono">04 — RÉNOVATION</span><h3>Rénovation complète</h3><p>Reprise totale du réseau lors d'une rénovation de maison, avec Consuel.</p></article>
+      <article class="el-cell"><span class="ref mono">05 — CONFORT</span><h3>Domotique</h3><p>Volets roulants, éclairage et chauffage pilotés depuis le téléphone.</p></article>
+      <article class="el-cell"><span class="ref mono">06 — DÉPANNAGE</span><h3>Dépannage</h3><p>Disjoncteur qui saute, panne partielle : recherche de défaut et réparation.</p></article>
+    </div>
+    <div class="el-strip">
+      <figure><img src="img/el-tableau.jpg" alt="Câblage d'un tableau électrique avec disjoncteurs repérés" loading="lazy"><figcaption><span class="mono">TABLEAU</span> · Câblage repéré, schéma fourni</figcaption></figure>
+      <figure><img src="img/el-borne.jpg" alt="Borne de recharge murale pour véhicule électrique" loading="lazy"><figcaption><span class="mono">IRVE</span> · Borne 7 kW posée et déclarée</figcaption></figure>
+      <figure><img src="img/el-garage.jpg" alt="Voiture électrique en charge dans un garage" loading="lazy"><figcaption><span class="mono">GARAGE</span> · Recharge la nuit, en heures creuses</figcaption></figure>
+    </div>
+  </div></section>
+
+  <section class="el-sec" id="el-diag" style="background:var(--white);border-block:2px solid var(--ink)"><div class="wrap">
+    <h2>Diagnostic express en 30 secondes</h2>
+    <p class="el-lead">Cochez ce qui correspond à votre maison. Cela ne remplace pas une visite, mais donne une première idée.</p>
+    <div class="el-diag">
+      <div class="el-checks" id="el-checks">
+        <label><input type="checkbox" value="3">L'installation a plus de 30 ans</label>
+        <label><input type="checkbox" value="3">Il reste des fusibles à broche ou en porcelaine</label>
+        <label><input type="checkbox" value="2">Le disjoncteur saute régulièrement</label>
+        <label><input type="checkbox" value="2">Certaines prises n'ont pas de broche de terre</label>
+        <label><input type="checkbox" value="1">J'utilise beaucoup de multiprises</label>
+        <label><input type="checkbox" value="1">Je prévois d'acheter une voiture électrique</label>
+      </div>
+      <div class="el-result" aria-live="polite">
+        <span class="el-pill mono" id="el-pill">NIVEAU 0 / 12</span>
+        <div class="el-meter"><span id="el-bar" style="width:0%"></span></div>
+        <h3 id="el-title">Aucun signal d'alerte</h3>
+        <p id="el-text">Cochez les cases qui vous concernent pour obtenir une recommandation.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="el-contact" id="el-contact"><div class="wrap">
+    <div>
+      <h2 style="font-size:clamp(28px,3.6vw,40px);letter-spacing:-.02em">Devis sous 48 h</h2>
+      <p style="color:var(--muted)">Lundi au vendredi, 7 h 30 – 18 h 30.</p>
+      <div class="el-tel">02 40 00 63 05</div>
+      <p style="color:var(--muted);font-size:15px">Une photo de votre tableau électrique nous aide à chiffrer plus vite.</p>
+    </div>
+    <form class="el-form" data-demo>
+      <label>Nom<input id="el-nom" required placeholder="Thomas Bernard"></label>
+      <label>Téléphone<input id="el-tel" required inputmode="tel" placeholder="06 12 34 56 78"></label>
+      <label>Prestation<select id="el-type"><option>Mise en conformité</option><option>Tableau électrique</option><option>Borne de recharge</option><option>Rénovation complète</option><option>Dépannage</option></select></label>
+      <label>Année de la maison<input id="el-annee" type="number" min="1850" max="2026" placeholder="1985"></label>
+      <label class="full">Précisions<textarea id="el-msg" rows="3" placeholder="Ex. : tableau d'origine, on refait la cuisine"></textarea></label>
+      <div class="full"><button class="btn-el y" type="submit">Envoyer ma demande</button></div>
+    </form>
+  </div></section>
+  <footer class="el-foot"><p class="demo-note wrap">Site de démonstration réalisé par Artiboost. Ampère Ouest est une entreprise fictive, ses artisans aussi ; numéros et qualifications donnés à titre d'exemple. Photos : Pexels (licence libre).</p></footer>
+</main>
+
+<!-- ================= PAYSAGISTE ================= -->
+<main id="paysagiste" class="page p-ja" role="tabpanel" aria-labelledby="t-paysagiste" hidden>
+  <div class="fict-bar"><div class="wrap"><span><b>Exemple fictif</b>Bocage &amp; Jardins n'existe pas : ce site montre ce qu'Artiboost peut réaliser pour un paysagiste.</span><a href="#accueil">← Retour à Artiboost</a></div></div>
+  <header class="ja-head"><div class="wrap">
+    <div class="ja-logo">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#2f4a2a"/><path d="M17 27V15M17 18c-5 0-8-3-8-8 5 0 8 3 8 8zM17 15c0-5 3-8 8-8 0 5-3 8-8 8z" stroke="#e6eed7" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      Bocage &amp; Jardins
+    </div>
+    <nav class="ja-nav"><a href="#ja-services">Prestations</a><a href="#ja-credit">Crédit d'impôt</a><a href="#ja-saisons">Calendrier</a><a class="btn-ja" href="#ja-contact">Demander un devis</a></nav>
+  </div></header>
+
+  <section class="ja-hero"><div class="ja-hero-in">
+    <div class="ja-hero-txt">
+      <h1>Un jardin soigné, sans y passer vos week-ends</h1>
+      <p>Entretien régulier, taille de haies, tonte et aménagement de jardins autour de Carquefou. On s'occupe de l'extérieur, vous en profitez.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn-ja sun" href="#ja-contact">Demander un devis</a>
+        <a class="btn-ja light" href="#ja-credit">Calculer mon crédit d'impôt</a>
+      </div>
+      <div class="ja-badges"><span>50 % de crédit d'impôt sur l'entretien</span><span>Déchets verts évacués</span><span>Même jardinier toute l'année</span></div>
+    </div>
+  </div></section>
+
+  <section class="who"><div class="wrap">
+    <div class="who-photo"><img src="img/ja-artisan.jpg" alt="Thomas Bouvier, jardinier paysagiste, souriant, tenant une caisse de fleurs dans une serre"></div>
+    <div class="who-txt">
+      <span class="who-role">Thomas Bouvier, jardinier paysagiste</span>
+      <h2>Votre jardinier, toute l'année</h2>
+      <blockquote>« Mes clients en contrat me voient tous les mois. Je connais leur jardin, leurs habitudes, et je préviens toujours avant de passer. »</blockquote>
+      <ul class="who-facts"><li>Brevet professionnel aménagements paysagers</li><li>Prévenu par SMS la veille</li><li>Déchets verts évacués</li></ul>
+    </div>
+  </div></section>
+
+  <section class="ja-sec" id="ja-services"><div class="wrap">
+    <h2>Nos prestations</h2>
+    <p class="ja-lead">Un passage ponctuel avant l'été ou un contrat à l'année : vous choisissez le rythme, nous gardons le jardin propre entre deux visites.</p>
+    <div class="ja-cards">
+      <article class="ja-card"><img src="img/ja-haie.jpg" alt="Jardinier taillant une haie de conifères au taille-haie électrique" loading="lazy"><div><span class="when">2 fois par an</span><h3>Taille de haies</h3><p>Lauriers, thuyas, photinias : taille nette au cordeau et ramassage complet.</p></div></article>
+      <article class="ja-card"><img src="img/ja-tonte.jpg" alt="Jardinier préparant une tondeuse sur une pelouse" loading="lazy"><div><span class="when">De mars à novembre</span><h3>Tonte &amp; pelouse</h3><p>Tonte, bordures, scarification et regarnissage pour une pelouse dense.</p></div></article>
+      <article class="ja-card"><img src="img/ja-allee.jpg" alt="Allée de jardin bordée d'une pergola végétalisée" loading="lazy"><div><span class="when">Sur devis</span><h3>Aménagement</h3><p>Allées, bordures, pergolas et clôtures végétales, dessinés avec vous.</p></div></article>
+      <article class="ja-card"><img src="img/ja-massif.jpg" alt="Massifs de chrysanthèmes jaunes et roses dans un jardin" loading="lazy"><div><span class="when">Automne &amp; printemps</span><h3>Massifs &amp; plantations</h3><p>Choix de plantes adaptées au sol nantais, paillage, plantation garantie.</p></div></article>
+    </div>
+  </div></section>
+
+  <section class="ja-sec" id="ja-credit" style="padding-top:0"><div class="ja-hero" style="padding-block:0"><div class="ja-credit">
+    <div class="ja-credit-txt">
+      <h2>L'entretien vous coûte deux fois moins</h2>
+      <p>Les petits travaux de jardinage chez un particulier ouvrent droit à un crédit d'impôt de 50 % dans le cadre des services à la personne. Nous vous envoyons l'attestation fiscale chaque année, il suffit de la reporter dans votre déclaration.</p>
+      <p style="margin-bottom:0">Le crédit d'impôt est remboursé même si vous n'êtes pas imposable.</p>
+    </div>
+    <div class="ja-sim">
+      <label for="ja-budget">Budget d'entretien annuel <span id="ja-v">1 200 €</span></label>
+      <input type="range" id="ja-budget" min="300" max="6000" step="100" value="1200">
+      <div class="ja-sim-row"><span>Crédit d'impôt (50 %)</span><b id="ja-c">− 600 €</b></div>
+      <div class="ja-sim-row big"><span>Votre coût réel</span><b id="ja-r">600 €</b></div>
+      <div class="ja-sim-row"><span>Soit environ</span><b id="ja-m">50 € / mois</b></div>
+      <small>Simulation indicative : dépenses de jardinage retenues dans la limite de 5 000 € par an et par foyer. Seuls les travaux d'entretien sont concernés, pas la création d'aménagements. L'avantage suppose une entreprise déclarée en services à la personne.</small>
+    </div>
+  </div></div></section>
+
+  <section class="ja-sec" id="ja-saisons" style="padding-top:0"><div class="wrap">
+    <h2>Le jardin au fil des saisons</h2>
+    <p class="ja-lead">Ce que nous faisons chez nos clients en contrat annuel, pour que le jardin soit beau toute l'année.</p>
+    <div class="ja-seasons">
+      <div class="ja-season" data-s="printemps"><h3>Printemps</h3><span class="m">Mars – mai</span><ul><li>Scarification et engrais pelouse</li><li>Reprise des massifs, paillage</li><li>Première tonte</li></ul></div>
+      <div class="ja-season" data-s="ete"><h3>Été</h3><span class="m">Juin – août</span><ul><li>Tontes régulières</li><li>Taille des haies après nidification</li><li>Contrôle de l'arrosage</li></ul></div>
+      <div class="ja-season" data-s="automne"><h3>Automne</h3><span class="m">Sept. – nov.</span><ul><li>Ramassage des feuilles</li><li>Plantation des arbustes et bulbes</li><li>Dernière tonte, taille de formation</li></ul></div>
+      <div class="ja-season" data-s="hiver"><h3>Hiver</h3><span class="m">Déc. – fév.</span><ul><li>Taille des fruitiers et des rosiers</li><li>Élagage des arbres</li><li>Protection des plantes fragiles</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="ja-sec" style="padding-top:0"><div class="wrap ja-split">
+    <img src="img/ja-hero.jpg" alt="Maisons avec jardin et pelouse entretenue" loading="lazy" style="object-position:center 70%">
+    <div>
+      <p class="ja-quote">« Depuis qu'ils passent tous les mois, on ne pense plus au jardin, on en profite. »</p>
+      <p style="color:var(--muted);margin:0 0 18px;font-size:14px">Exemple d'avis client, à remplacer par de vrais témoignages.</p>
+      <ul class="ch-checks" style="--flame:var(--leaf)">
+        <li>Intervention à Carquefou, Sainte-Luce, Thouaré, La Chapelle-sur-Erdre</li>
+        <li>Matériel électrique sur demande, moins de bruit pour les voisins</li>
+        <li>Déchets verts évacués et valorisés en déchetterie</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="ja-contact" id="ja-contact"><div class="wrap">
+    <div>
+      <h2 style="font-size:clamp(30px,4vw,44px);color:var(--moss)">Parlez-nous de votre jardin</h2>
+      <p style="color:var(--muted)">Réponse sous 48 h. Du lundi au samedi matin.</p>
+      <div class="ja-tel">06 00 00 72 44</div>
+      <p style="color:var(--muted);font-size:15px">Une photo de votre jardin nous aide à préparer la visite.</p>
+    </div>
+    <form class="ja-form" data-demo>
+      <label>Nom<input id="ja-nom" required placeholder="Sophie Guérin"></label>
+      <label>Téléphone<input id="ja-tel" required inputmode="tel" placeholder="06 12 34 56 78"></label>
+      <label>Commune<input id="ja-commune" placeholder="Carquefou"></label>
+      <label>Surface du jardin<select id="ja-surf"><option>Moins de 300 m²</option><option>300 à 800 m²</option><option>800 à 1 500 m²</option><option>Plus de 1 500 m²</option></select></label>
+      <fieldset class="full" style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px">Besoins</legend>
+        <div class="ja-chips">
+          <label><input type="checkbox" id="ja-b1">Tonte</label><label><input type="checkbox" id="ja-b2">Haies</label><label><input type="checkbox" id="ja-b3">Contrat annuel</label><label><input type="checkbox" id="ja-b4">Aménagement</label>
+        </div>
+      </fieldset>
+      <label class="full">Précisions<textarea id="ja-msg" rows="3" placeholder="Ex. : 40 m de haie de laurier, pelouse de 500 m²"></textarea></label>
+      <div class="full"><button class="btn-ja" type="submit">Demander une visite</button></div>
+    </form>
+  </div></section>
+  <footer class="ja-foot"><p class="demo-note wrap">Site de démonstration réalisé par Artiboost. Bocage &amp; Jardins est une entreprise fictive, ses artisans aussi ; numéros, avis et tarifs donnés à titre d'exemple. Photos : Pexels (licence libre).</p></footer>
+</main>
+
+<script>
+(function(){
+  const pages=["accueil","chauffagiste","parqueteur","electricien","paysagiste"];
+  const tabs=document.querySelectorAll(".tab");
+  function show(id,scroll){
+    if(!pages.includes(id)) id="accueil";
+    pages.forEach(p=>{document.getElementById(p).hidden=(p!==id)});
+    tabs.forEach(t=>t.setAttribute("aria-selected",t.dataset.page===id?"true":"false"));
+    if(scroll) window.scrollTo({top:0});
+  }
+  tabs.forEach(t=>t.addEventListener("click",()=>{
+    if(location.hash!=="#"+t.dataset.page) location.hash=t.dataset.page; else show(t.dataset.page,true);
+  }));
+  window.addEventListener("hashchange",()=>{const h=location.hash.slice(1); if(pages.includes(h)) show(h,true);});
+  show(location.hash.slice(1),false);
+
+  // Ancres internes (#ch-contact…) : défilement sans changer d'onglet
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    const id=a.getAttribute("href").slice(1);
+    if(pages.includes(id)) return;
+    a.addEventListener("click",e=>{const el=document.getElementById(id); if(el){e.preventDefault(); el.scrollIntoView({behavior:"smooth"});}});
+  });
+
+  // Avant / après parquet
+  const s=document.getElementById("pq-slider"),af=document.getElementById("pq-after"),h=document.getElementById("pq-handle");
+  function ba(){af.style.clipPath="inset(0 0 0 "+s.value+"%)";h.style.left=s.value+"%";}
+  s.addEventListener("input",ba); ba();
+
+  // Diagnostic électricien
+  const box=document.getElementById("el-checks");
+  box.addEventListener("change",()=>{
+    let n=0; box.querySelectorAll("input:checked").forEach(i=>n+=+i.value);
+    document.getElementById("el-bar").style.width=(n/12*100)+"%";
+    document.getElementById("el-pill").textContent="NIVEAU "+n+" / 12";
+    const t=document.getElementById("el-title"),p=document.getElementById("el-text");
+    if(n===0){t.textContent="Aucun signal d'alerte";p.textContent="Cochez les cases qui vous concernent pour obtenir une recommandation.";}
+    else if(n<=3){t.textContent="Installation à surveiller";p.textContent="Rien d'urgent, mais un contrôle lors d'un prochain passage permettra de vérifier la terre et les protections.";}
+    else if(n<=6){t.textContent="Mise en conformité conseillée";p.textContent="Plusieurs points ne correspondent plus à la norme actuelle. Une visite permet de chiffrer une remise à niveau ciblée.";}
+    else{t.textContent="Visite recommandée rapidement";p.textContent="Ces signes cumulés peuvent présenter un risque. Nous vous conseillons un diagnostic complet de l'installation.";}
+  });
+
+  // Paysagiste : saison en cours + simulateur crédit d'impôt
+  const mo=new Date().getMonth();
+  const seas=mo<2||mo===11?"hiver":mo<5?"printemps":mo<8?"ete":"automne";
+  const sEl=document.querySelector('.ja-season[data-s="'+seas+'"]');
+  if(sEl){sEl.classList.add("now");sEl.querySelector("h3").insertAdjacentHTML("beforeend",' <span class="ja-now">En ce moment</span>');}
+  const r=document.getElementById("ja-budget"),fmt=n=>Math.round(n).toLocaleString("fr-FR")+" €";
+  function sim(){const v=+r.value,credit=Math.min(v,5000)*0.5;
+    document.getElementById("ja-v").textContent=fmt(v);
+    document.getElementById("ja-c").textContent="− "+fmt(credit);
+    document.getElementById("ja-r").textContent=fmt(v-credit);
+    document.getElementById("ja-m").textContent=fmt((v-credit)/12)+" / mois";}
+  r.addEventListener("input",sim); sim();
+
+  // Formulaires : démo, rien n'est envoyé
+  document.querySelectorAll("form[data-demo]").forEach(f=>f.addEventListener("submit",e=>{
+    e.preventDefault();
+    let m=f.querySelector(".sent");
+    if(!m){m=document.createElement("p");m.className="sent full";f.appendChild(m);}
+    m.textContent="Démonstration : sur le vrai site, cette demande arriverait directement par mail et SMS à l'artisan. Rien n'a été envoyé ici.";
+  }));
+})();
+</script>
+
+</body></html>
